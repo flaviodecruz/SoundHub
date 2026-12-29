@@ -1,0 +1,12 @@
+
+/* Set the default font and background colour for the website. */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #F4F5F7;
+    color: #14243B;
+}
+
+/* Style the main website heading. */
+header h1 {
+    font-weight: bold;
+}
