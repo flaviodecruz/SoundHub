@@ -1,5 +1,5 @@
 
-// Import the Express framework to create the web server.
+ // Import the Express framework to create the web server.
 const express = require('express');
 
 // Import the MySQL database connection.
@@ -8,11 +8,19 @@ const db = require('./db');
 // Import express-session to manage user login sessions.
 const session = require('express-session');
 
+// Import the custom product module.
+const productModule = require('./modules/productModule');
+
 // Create an instance of the Express application.
 const app = express();
 
 // Define the port where the server will listen for requests.
 const PORT = 3000;
+
+
+// ==========================================
+// APPLICATION CONFIGURATION
+// ==========================================
 
 // Configure EJS as the template engine.
 app.set('view engine', 'ejs');
@@ -33,24 +41,37 @@ app.use(session({
     }
 }));
 
+
+// ==========================================
+// HOMEPAGE ROUTE
+// ==========================================
+
 // Route: display the homepage.
 app.get('/', (req, res) => {
+
+    // Render the homepage template.
     res.render('index');
+
 });
 
-// Route: retrieve products from MySQL and display the catalogue.
+
+// ==========================================
+// PRODUCTS ROUTES
+// ==========================================
+
+// Route: display all products using the custom product module.
 app.get('/products', (req, res) => {
 
-    // Execute an SQL query to retrieve all products.
-    db.query('SELECT * FROM products', (error, results) => {
+    // Retrieve all products from the database.
+    productModule.getAllProducts((error, results) => {
 
-        // Return an error response if the database query fails.
+        // Handle database errors.
         if (error) {
             console.error('Error retrieving products:', error.message);
             return res.status(500).send('Unable to load products.');
         }
 
-        // Render the products page using the database results.
+        // Render the catalogue with the retrieved products.
         res.render('products', {
             products: results,
             user: req.session.user || null
@@ -59,6 +80,11 @@ app.get('/products', (req, res) => {
     });
 
 });
+
+
+// ==========================================
+// LOGIN ROUTES
+// ==========================================
 
 // Route: display the login page.
 app.get('/login', (req, res) => {
@@ -69,9 +95,12 @@ app.get('/login', (req, res) => {
     }
 
     // Display the login form without an error message.
-    res.render('login', { error: null });
+    res.render('login', {
+        error: null
+    });
 
 });
+
 
 // Route: validate login details submitted by the user.
 app.post('/login', (req, res) => {
@@ -86,20 +115,23 @@ app.post('/login', (req, res) => {
         });
     }
 
+    // Remove unnecessary spaces from the email address.
+    const cleanEmail = email.trim();
+
     // Check whether the email address has a valid format.
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!emailPattern.test(email)) {
+    if (!emailPattern.test(cleanEmail)) {
         return res.status(400).render('login', {
             error: 'Please enter a valid email address.'
         });
     }
 
     // Check the demo login credentials required by the assessment.
-    if (email === 'user@123.com' && password === 'pass') {
+    if (cleanEmail === 'user@123.com' && password === 'pass') {
 
         // Store the logged-in user in the session.
-        req.session.user = email;
+        req.session.user = cleanEmail;
 
         // Redirect the user after a successful login.
         return res.redirect('/products');
@@ -107,11 +139,16 @@ app.post('/login', (req, res) => {
     }
 
     // Display an error message when the credentials are incorrect.
-    res.status(401).render('login', {
+    return res.status(401).render('login', {
         error: 'Incorrect email address or password.'
     });
 
 });
+
+
+// ==========================================
+// LOGOUT ROUTE
+// ==========================================
 
 // Route: log out the current user.
 app.get('/logout', (req, res) => {
@@ -119,16 +156,23 @@ app.get('/logout', (req, res) => {
     // Destroy the current login session.
     req.session.destroy((error) => {
 
-        // Return an error if the session could not be destroyed.
+        // Handle errors when destroying the session.
         if (error) {
+            console.error('Logout error:', error.message);
             return res.status(500).send('Unable to log out.');
         }
 
         // Redirect the user to the homepage.
         res.redirect('/');
+
     });
 
 });
+
+
+// ==========================================
+// PURCHASE ROUTES
+// ==========================================
 
 // Route: display the purchase confirmation page.
 app.get('/purchase/:id', (req, res) => {
@@ -141,33 +185,30 @@ app.get('/purchase/:id', (req, res) => {
     // Retrieve the selected product ID from the URL.
     const productId = req.params.id;
 
-    // Retrieve the selected product from the database.
-    db.query(
-        'SELECT * FROM products WHERE id = ?',
-        [productId],
-        (error, results) => {
+    // Retrieve the selected product using the custom module.
+    productModule.getProductById(productId, (error, results) => {
 
-            // Display an error if the database query fails.
-            if (error) {
-                console.error('Purchase lookup error:', error.message);
-                return res.status(500).send('Unable to load product.');
-            }
-
-            // Check whether the requested product exists.
-            if (results.length === 0) {
-                return res.status(404).send('Product not found.');
-            }
-
-            // Display the purchase confirmation page.
-            res.render('purchase', {
-                product: results[0],
-                user: req.session.user
-            });
-
+        // Handle database errors.
+        if (error) {
+            console.error('Purchase lookup error:', error.message);
+            return res.status(500).send('Unable to load product.');
         }
-    );
+
+        // Check whether the requested product exists.
+        if (results.length === 0) {
+            return res.status(404).send('Product not found.');
+        }
+
+        // Display the purchase confirmation page.
+        res.render('purchase', {
+            product: results[0],
+            user: req.session.user
+        });
+
+    });
 
 });
+
 
 // Route: process and save the purchase.
 app.post('/purchase/:id', (req, res) => {
@@ -180,50 +221,51 @@ app.post('/purchase/:id', (req, res) => {
     // Retrieve the selected product ID.
     const productId = req.params.id;
 
-    // Check whether the product exists before recording the purchase.
-    db.query(
-        'SELECT id FROM products WHERE id = ?',
-        [productId],
-        (error, results) => {
+    // Verify the selected product using the custom module.
+    productModule.getProductById(productId, (error, results) => {
 
-            // Handle database lookup errors.
-            if (error) {
-                console.error('Product lookup error:', error.message);
-                return res.status(500).send('Unable to process purchase.');
-            }
-
-            // Prevent purchases of products that do not exist.
-            if (results.length === 0) {
-                return res.status(404).send('Product not found.');
-            }
-
-            // Insert the purchase into the database.
-            db.query(
-                'INSERT INTO purchases (user_email, product_id) VALUES (?, ?)',
-                [req.session.user, productId],
-                (insertError, result) => {
-
-                    // Handle errors when saving the purchase.
-                    if (insertError) {
-                        console.error('Purchase error:', insertError.message);
-                        return res.status(500).send('Purchase could not be completed.');
-                    }
-
-                    // Display the completed purchase page.
-                    res.render('purchase-success', {
-                        purchaseId: result.insertId,
-                        user: req.session.user
-                    });
-
-                }
-            );
-
+        // Handle database lookup errors.
+        if (error) {
+            console.error('Product lookup error:', error.message);
+            return res.status(500).send('Unable to process purchase.');
         }
-    );
+
+        // Prevent purchases of products that do not exist.
+        if (results.length === 0) {
+            return res.status(404).send('Product not found.');
+        }
+
+        // Insert the purchase into the database.
+        db.query(
+            'INSERT INTO purchases (user_email, product_id) VALUES (?, ?)',
+            [req.session.user, productId],
+            (insertError, result) => {
+
+                // Handle errors when saving the purchase.
+                if (insertError) {
+                    console.error('Purchase error:', insertError.message);
+                    return res.status(500).send('Purchase could not be completed.');
+                }
+
+                // Display the completed purchase page.
+                res.render('purchase-success', {
+                    purchaseId: result.insertId,
+                    user: req.session.user
+                });
+
+            }
+        );
+
+    });
 
 });
 
-// Start the Express server and listen for incoming requests.
+
+// ==========================================
+// START THE EXPRESS SERVER
+// ==========================================
+
+// Start the server and listen for incoming requests.
 app.listen(PORT, () => {
 
     // Display a confirmation message when the server starts.
