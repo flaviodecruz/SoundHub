@@ -210,6 +210,7 @@ app.get('/purchase/:id', (req, res) => {
 });
 
 
+
 // Route: process and save the purchase.
 app.post('/purchase/:id', (req, res) => {
 
@@ -218,10 +219,16 @@ app.post('/purchase/:id', (req, res) => {
         return res.redirect('/login');
     }
 
-    // Retrieve the selected product ID.
+    // Retrieve the selected product ID and quantity.
     const productId = req.params.id;
+    const quantity = Number(req.body.quantity);
 
-    // Verify the selected product using the custom module.
+    // Validate the submitted quantity.
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+        return res.status(400).send('Please enter a valid quantity between 1 and 99.');
+    }
+
+    // Retrieve the selected product using the custom module.
     productModule.getProductById(productId, (error, results) => {
 
         // Handle database lookup errors.
@@ -230,15 +237,19 @@ app.post('/purchase/:id', (req, res) => {
             return res.status(500).send('Unable to process purchase.');
         }
 
-        // Prevent purchases of products that do not exist.
+        // Check whether the requested product exists.
         if (results.length === 0) {
             return res.status(404).send('Product not found.');
         }
 
-        // Insert the purchase into the database.
+        // Calculate the total cost using the database product price.
+        const product = results[0];
+        const totalCost = Number(product.price) * quantity;
+
+        // Insert the purchase details into the database.
         db.query(
-            'INSERT INTO purchases (user_email, product_id) VALUES (?, ?)',
-            [req.session.user, productId],
+            'INSERT INTO purchases (user_email, product_id, quantity, total_cost) VALUES (?, ?, ?, ?)',
+            [req.session.user, productId, quantity, totalCost],
             (insertError, result) => {
 
                 // Handle errors when saving the purchase.
@@ -247,10 +258,13 @@ app.post('/purchase/:id', (req, res) => {
                     return res.status(500).send('Purchase could not be completed.');
                 }
 
-                // Display the completed purchase page.
+                // Display the completed purchase details.
                 res.render('purchase-success', {
                     purchaseId: result.insertId,
-                    user: req.session.user
+                    user: req.session.user,
+                    product: product,
+                    quantity: quantity,
+                    totalCost: totalCost
                 });
 
             }

@@ -8,46 +8,81 @@
 
     <title>Purchase Successful | SoundHub</title>
 
-    <!-- Load Bootstrap 5 CSS. -->
+    <!-- Load Bootstrap 5 CSS from CDN. -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Load custom website styles. -->
+    <!-- Load the custom website stylesheet. -->
     <link rel="stylesheet" href="/css/style.css">
 </head>
 
 <body>
 
-    <!-- Display the main navigation. -->
+    <!-- Display the main navigation bar. -->
     <nav class="navbar navbar-dark bg-dark">
         <div class="container">
             <a class="navbar-brand fw-bold" href="/">SoundHub</a>
         </div>
     </nav>
 
-    <!-- Display the purchase success message. -->
-    <main class="container py-5 text-center">
+    <!-- Display the purchase confirmation and order summary. -->
+    <main class="container py-5">
 
-        <div class="card shadow-sm mx-auto" style="max-width: 550px;">
+        <div class="card shadow-sm mx-auto" style="max-width: 650px;">
 
-            <div class="card-body p-5">
+            <div class="card-body p-4">
 
-                <h1 class="text-success mb-3">Purchase Successful!</h1>
+                <div class="text-center mb-4">
 
-                <p class="lead">
-                    Thank you for shopping with SoundHub.
+                    <h1 class="text-success">Purchase Successful!</h1>
+
+                    <p class="text-muted">
+                        Thank you for shopping with SoundHub.
+                    </p>
+
+                </div>
+
+                <hr>
+
+                <h3 class="mb-3">Order Summary</h3>
+
+                <p>
+                    <strong>Order ID:</strong>
+                    <%= purchaseId %>
                 </p>
 
                 <p>
-                    Customer: <strong><%= user %></strong>
+                    <strong>Customer:</strong>
+                    <%= user %>
                 </p>
 
                 <p>
-                    Purchase reference: <strong>#<%= purchaseId %></strong>
+                    <strong>Product:</strong>
+                    <%= product.name %>
                 </p>
 
-                <a href="/products" class="btn btn-dark mt-3">
-                    Continue Shopping
-                </a>
+                <p>
+                    <strong>Unit Price:</strong>
+                    €<%= Number(product.price).toFixed(2) %>
+                </p>
+
+                <p>
+                    <strong>Quantity:</strong>
+                    <%= quantity %>
+                </p>
+
+                <hr>
+
+                <h4 class="text-end">
+                    Total Cost: €<%= totalCost.toFixed(2) %>
+                </h4>
+
+                <div class="text-center mt-4">
+
+                    <a href="/products" class="btn btn-dark">
+                        Continue Shopping
+                    </a>
+
+                </div>
 
             </div>
 
