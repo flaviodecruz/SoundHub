@@ -1,12 +1,68 @@
 
-/* Set the default font and background colour for the website. */
+/* Set the default font, background and text colours for the website. */
 body {
     font-family: Arial, sans-serif;
     background-color: #F4F5F7;
     color: #14243B;
 }
 
-/* Style the main website heading. */
-header h1 {
+/* Make the website logo more prominent in the navigation bar. */
+.navbar-brand {
+    font-size: 1.7rem;
+    letter-spacing: 1px;
+}
+
+/* Set the height and alignment of each carousel slide. */
+.carousel-slide {
+    min-height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    padding: 40px 20px;
+}
+
+/* Style the first carousel slide. */
+.slide-one {
+    background: linear-gradient(135deg, #14243B, #2463A6);
+}
+
+/* Style the second carousel slide. */
+.slide-two {
+    background: linear-gradient(135deg, #243447, #536878);
+}
+
+/* Style the third carousel slide. */
+.slide-three {
+    background: linear-gradient(135deg, #17202A, #34495E);
+}
+
+/* Set the heading size inside carousel slides. */
+.carousel-slide h1 {
+    font-size: 2.8rem;
     font-weight: bold;
+    margin-bottom: 15px;
+}
+
+/* Set the paragraph size inside carousel slides. */
+.carousel-slide p {
+    font-size: 1.2rem;
+    margin-bottom: 25px;
+}
+
+/* Add spacing around the homepage introduction. */
+section h2 {
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+/* Adjust carousel text for smaller screens. */
+@media (max-width: 576px) {
+    .carousel-slide h1 {
+        font-size: 2rem;
+    }
+
+    .carousel-slide {
+        min-height: 350px;
+    }
 }

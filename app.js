@@ -1,25 +1,29 @@
-
- // Import the Express framework.
+// Import the Express framework to create the web server.
 const express = require('express');
 
-// Create the Express application.
+// Create an instance of the Express application.
 const app = express();
 
-// Define the server port.
+// Define the port where the server will listen for requests.
 const PORT = 3000;
 
 // Configure EJS as the template engine.
 app.set('view engine', 'ejs');
 
-// Serve static files from the public folder.
+// Serve static files such as CSS, JavaScript and images.
 app.use(express.static('public'));
 
-// Route: display the SoundHub home page.
+// Route: display the homepage when the user visits the root URL.
 app.get('/', (req, res) => {
-    res.render('index');
-});
 
-// Start the server and listen for requests.
+    // Render the index.ejs template and send it to the browser.
+    res.render('index');
+
+});
+// Start the Express server and listen for incoming requests.
 app.listen(PORT, () => {
+
+    // Display a confirmation message when the server starts.
     console.log(`SoundHub is running at http://localhost:${PORT}`);
+
 });
