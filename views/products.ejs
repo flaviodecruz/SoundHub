@@ -98,9 +98,9 @@
                                 €<%= Number(product.price).toFixed(2) %>
                             </h4>
 
-                            <!-- Link to the purchase page. -->
-                            <a href="/login" class="btn btn-dark mt-3">
-                                Purchase
+                            <!-- Open the purchase confirmation page for the selected product. -->
+                            <a href="/purchase/<%= product.id %>" class="btn btn-dark mt-3">
+                               Purchase
                             </a>
 
                         </div>

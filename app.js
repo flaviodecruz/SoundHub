@@ -130,6 +130,99 @@ app.get('/logout', (req, res) => {
 
 });
 
+// Route: display the purchase confirmation page.
+app.get('/purchase/:id', (req, res) => {
+
+    // Check whether the user is logged in.
+    if (!req.session.user) {
+        return res.redirect('/login');
+    }
+
+    // Retrieve the selected product ID from the URL.
+    const productId = req.params.id;
+
+    // Retrieve the selected product from the database.
+    db.query(
+        'SELECT * FROM products WHERE id = ?',
+        [productId],
+        (error, results) => {
+
+            // Display an error if the database query fails.
+            if (error) {
+                console.error('Purchase lookup error:', error.message);
+                return res.status(500).send('Unable to load product.');
+            }
+
+            // Check whether the requested product exists.
+            if (results.length === 0) {
+                return res.status(404).send('Product not found.');
+            }
+
+            // Display the purchase confirmation page.
+            res.render('purchase', {
+                product: results[0],
+                user: req.session.user
+            });
+
+        }
+    );
+
+});
+
+// Route: process and save the purchase.
+app.post('/purchase/:id', (req, res) => {
+
+    // Check whether the user is logged in.
+    if (!req.session.user) {
+        return res.redirect('/login');
+    }
+
+    // Retrieve the selected product ID.
+    const productId = req.params.id;
+
+    // Check whether the product exists before recording the purchase.
+    db.query(
+        'SELECT id FROM products WHERE id = ?',
+        [productId],
+        (error, results) => {
+
+            // Handle database lookup errors.
+            if (error) {
+                console.error('Product lookup error:', error.message);
+                return res.status(500).send('Unable to process purchase.');
+            }
+
+            // Prevent purchases of products that do not exist.
+            if (results.length === 0) {
+                return res.status(404).send('Product not found.');
+            }
+
+            // Insert the purchase into the database.
+            db.query(
+                'INSERT INTO purchases (user_email, product_id) VALUES (?, ?)',
+                [req.session.user, productId],
+                (insertError, result) => {
+
+                    // Handle errors when saving the purchase.
+                    if (insertError) {
+                        console.error('Purchase error:', insertError.message);
+                        return res.status(500).send('Purchase could not be completed.');
+                    }
+
+                    // Display the completed purchase page.
+                    res.render('purchase-success', {
+                        purchaseId: result.insertId,
+                        user: req.session.user
+                    });
+
+                }
+            );
+
+        }
+    );
+
+});
+
 // Start the Express server and listen for incoming requests.
 app.listen(PORT, () => {
 
