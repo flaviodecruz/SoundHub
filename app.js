@@ -260,6 +260,18 @@ app.post('/purchase/:id', (req, res) => {
 
 });
 
+// Handle requests for pages that do not exist.
+app.use((req, res) => {
+
+    // Render a custom 404 error page.
+    res.status(404).render('error', {
+        errorCode: 404,
+        errorTitle: 'Page Not Found',
+        errorMessage: 'The page you are looking for does not exist.'
+    });
+
+});
+
 
 // ==========================================
 // START THE EXPRESS SERVER
