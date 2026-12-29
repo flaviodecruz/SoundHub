@@ -1,5 +1,9 @@
+
 // Import the Express framework to create the web server.
 const express = require('express');
+
+// Import the MySQL database connection.
+const db = require('./db');
 
 // Create an instance of the Express application.
 const app = express();
@@ -13,13 +17,30 @@ app.set('view engine', 'ejs');
 // Serve static files such as CSS, JavaScript and images.
 app.use(express.static('public'));
 
-// Route: display the homepage when the user visits the root URL.
+// Route: display the homepage.
 app.get('/', (req, res) => {
-
-    // Render the index.ejs template and send it to the browser.
     res.render('index');
+});
+
+// Route: retrieve products from MySQL and display the catalogue.
+app.get('/products', (req, res) => {
+
+    // Execute an SQL query to retrieve all products.
+    db.query('SELECT * FROM products', (error, results) => {
+
+        // Return an error response if the database query fails.
+        if (error) {
+            console.error('Error retrieving products:', error.message);
+            return res.status(500).send('Unable to load products.');
+        }
+
+        // Render the products page using the database results.
+        res.render('products', { products: results });
+
+    });
 
 });
+
 // Start the Express server and listen for incoming requests.
 app.listen(PORT, () => {
 
